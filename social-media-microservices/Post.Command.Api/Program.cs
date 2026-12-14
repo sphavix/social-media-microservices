@@ -2,12 +2,14 @@ using Confluent.Kafka;
 using cqrs.core.Domain;
 using cqrs.core.Handlers;
 using cqrs.core.Infrastructure;
+using cqrs.core.Producers;
 using Post.Command.Api.Commands;
 using Post.Command.Domain.Aggregates;
 using Post.Command.Infrastructure.Configurations;
 using Post.Command.Infrastructure.Dispatchers;
 using Post.Command.Infrastructure.EventStores;
 using Post.Command.Infrastructure.Handlers;
+using Post.Command.Infrastructure.Producers;
 using Post.Command.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +24,7 @@ builder.Services.Configure<MongoDbConfig>(builder.Configuration.GetSection(nameo
 builder.Services.Configure<ProducerConfig>(builder.Configuration.GetSection(nameof(ProducerConfig)));
 
 builder.Services.AddScoped<IEventStoreRepository, EventStoreRepository>();
+builder.Services.AddScoped<IEventProducer, EventProducer>();
 builder.Services.AddScoped<IEventStore, EventStore>();
 builder.Services.AddScoped<IEventSourcingHandler<PostAggregate>, EventSourcingHandler>();
 builder.Services.AddScoped<ICommandHandler, CommandHandler>();

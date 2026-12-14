@@ -2,6 +2,7 @@
 using cqrs.core.Events;
 using cqrs.core.Exceptions;
 using cqrs.core.Infrastructure;
+using cqrs.core.Producers;
 using Post.Command.Domain.Aggregates;
 
 namespace Post.Command.Infrastructure.EventStores;
@@ -15,10 +16,12 @@ namespace Post.Command.Infrastructure.EventStores;
 public class EventStore : IEventStore
 {
     private readonly IEventStoreRepository _eventStoreRepository;
+    private readonly IEventProducer _eventProducer;
 
-    public EventStore(IEventStoreRepository eventStoreRepository)
+    public EventStore(IEventStoreRepository eventStoreRepository, IEventProducer eventProducer)
     {
         _eventStoreRepository = eventStoreRepository;
+        _eventProducer = eventProducer;
     }
 
     public async Task<List<BaseEvent>> GetEventsAsync(Guid aggregateId)
@@ -59,6 +62,9 @@ public class EventStore : IEventStore
                 EventData = @event
             };
             await _eventStoreRepository.SaveAsync(eventModel);
+
+            var topic = Environment.GetEnvironmentVariable("KAFKA_TOPIC");
+            await _eventProducer.ProduceAsync(topic, @event); // Produce the event to the Kafka topic
         }
     }
 }
